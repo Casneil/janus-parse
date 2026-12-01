@@ -24,9 +24,7 @@ export function normalizeWhitespace(text = "") {
 export function getTags(config: Config) {
   const removedTags = new Set(defaultBlacklistTags);
   const preservedTags = new Set<string>();
-  const preserveTagsWithAttributes = new Set<string>(
-    config.preserveTagsWithAttrs,
-  );
+  const preserveTagsWithAttributes = new Set<string>(config.preserveTagsWithAttrs);
 
   if (config.tagsToRemove) {
     addBlackListTags(removedTags, config.tagsToRemove);
@@ -100,11 +98,7 @@ export function serialize({
     }
 
     const outerHTML = getNodeProperty(node, "outerHTML");
-    return (
-      outerHTML ??
-      (typeof String(node) === "function" ? String(node) : undefined) ??
-      ""
-    );
+    return outerHTML ?? (typeof String(node) === "function" ? String(node) : undefined) ?? "";
   }
 
   return serializeChildren();
@@ -114,27 +108,21 @@ function sanitizeAttribute(attribute: string) {
   return attribute.replace(/\s+/g, " ").replace(/'/g, '"').trim();
 }
 
-function hasPreservedAttribute(
-  node: SerializableNode,
-  preserveTagsWithAttributes: Set<string>,
-) {
+function hasPreservedAttribute(node: SerializableNode, preserveTagsWithAttributes: Set<string>) {
   const nodeType = "nodeType" in node ? node.nodeType : undefined;
   const rawAttributes =
     "rawAttrs" in node
       ? (node.rawAttrs ?? "")
-      : (nodeType === 1
-        ? [...(node as Element).attributes]
-            .map(({ name, value }) => `${name}="${value}"`)
-            .join(" ")
-        : "");
+      : nodeType === 1
+        ? [...(node as Element).attributes].map(({ name, value }) => `${name}="${value}"`).join(" ")
+        : "";
   const normalizedAttributes = sanitizeAttribute(rawAttributes);
 
   return (
     rawAttributes &&
     [...preserveTagsWithAttributes].some(
       (attribute) =>
-        Boolean(attribute.trim()) &&
-        normalizedAttributes.includes(sanitizeAttribute(attribute)),
+        Boolean(attribute.trim()) && normalizedAttributes.includes(sanitizeAttribute(attribute)),
     )
   );
 }

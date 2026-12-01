@@ -6,10 +6,7 @@ export default defineConfig({
       {
         test: {
           name: "node-tests",
-          include: [
-            "tests/server/**/*.test.{ts,js}",
-            "tests/utils/**/*.test.{ts,js}",
-          ],
+          include: ["tests/server/**/*.test.{ts,js}", "tests/utils/**/*.test.{ts,js}"],
           environment: "node",
         },
       },

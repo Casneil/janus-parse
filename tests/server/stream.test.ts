@@ -57,9 +57,7 @@ describe("janusServerStream() local file stream", () => {
   it("should enforce your script blacklist rules", async () => {
     mockOpenSpy.mockResolvedValue({
       createReadStream: () =>
-        Readable.from([
-          "<div>Safe Content</div><script>console.log('danger')</script>",
-        ]),
+        Readable.from(["<div>Safe Content</div><script>console.log('danger')</script>"]),
       close: mockClose,
     });
 
@@ -99,9 +97,7 @@ describe("janusServerStream() local file stream", () => {
       },
     });
 
-    expect(result).toBe(
-      "Strip Me also strip me <a data-keep='true'>keep me</a>",
-    );
+    expect(result).toBe("Strip Me also strip me <a data-keep='true'>keep me</a>");
     expect(mockOpenSpy).toHaveBeenCalledWith("test/path.html", "r");
   });
 
@@ -135,8 +131,7 @@ describe("janusServerStream() local file stream", () => {
 
   it("should correctly handle custom configurations like tagsToPreserve", async () => {
     mockOpenSpy.mockResolvedValue({
-      createReadStream: () =>
-        Readable.from(["<div>***</div><iframe src='video.mp4'></iframe>"]),
+      createReadStream: () => Readable.from(["<div>***</div><iframe src='video.mp4'></iframe>"]),
       close: mockClose,
     });
 
@@ -288,9 +283,7 @@ describe("janusStreamServer() remote stream", () => {
       },
     });
 
-    expect(result).toBe(
-      "Strip Me also strip me <a data-keep='true'>keep me</a>",
-    );
+    expect(result).toBe("Strip Me also strip me <a data-keep='true'>keep me</a>");
     expect(fetchSpy).toHaveBeenCalledWith("https://test-example.com", {});
   });
 
@@ -330,8 +323,8 @@ describe("janusStreamServer() remote stream", () => {
 
     const { janusServerStream } = await import("../../lib/server/stream");
 
-    await expect(
-      janusServerStream({ url: "https://test-example.com" }),
-    ).rejects.toThrow(/Failed downloading stream/);
+    await expect(janusServerStream({ url: "https://test-example.com" })).rejects.toThrow(
+      /Failed downloading stream/,
+    );
   });
 });

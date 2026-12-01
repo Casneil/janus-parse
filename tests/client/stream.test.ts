@@ -3,10 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 import { janusClientStream } from "../../lib/client/stream";
 
 const fetchSpy = vi.spyOn(globalThis, "fetch");
-function createMockBrowserStream(
-  htmlContent: string,
-  chunkSize = 5,
-): ReadableStream<Uint8Array> {
+function createMockBrowserStream(htmlContent: string, chunkSize = 5): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
   const allBytes = encoder.encode(htmlContent);
 
@@ -23,10 +20,7 @@ function createMockBrowserStream(
 
 describe("janusClientStream() remote", () => {
   it("should successfully process and compile tiny browser chunks", async () => {
-    const mockStream = createMockBrowserStream(
-      "<div>  Hello   Browser  </div>",
-      10,
-    );
+    const mockStream = createMockBrowserStream("<div>  Hello   Browser  </div>", 10);
     fetchSpy.mockResolvedValue({
       ok: true,
       status: 200,
@@ -34,9 +28,7 @@ describe("janusClientStream() remote", () => {
       body: mockStream,
     } as Response);
 
-    expect(await janusClientStream({ url: "https://test-example.com" })).toBe(
-      "Hello Browser",
-    );
+    expect(await janusClientStream({ url: "https://test-example.com" })).toBe("Hello Browser");
   });
 
   it("should support custom web encodings like ascii", async () => {
@@ -57,10 +49,7 @@ describe("janusClientStream() remote", () => {
   });
 
   it("should enforce your script blacklist rules", async () => {
-    const mockStream = createMockBrowserStream(
-      "<p>Safe</p><script>alert('bad')</script>",
-      30,
-    );
+    const mockStream = createMockBrowserStream("<p>Safe</p><script>alert('bad')</script>", 30);
     fetchSpy.mockResolvedValue({
       ok: true,
       status: 200,
@@ -74,9 +63,7 @@ describe("janusClientStream() remote", () => {
   });
 
   it("should correctly handle custom configurations on the client side", async () => {
-    const mockStream = createMockBrowserStream(
-      "<div>Strip Me </div><iframe></iframe>",
-    );
+    const mockStream = createMockBrowserStream("<div>Strip Me </div><iframe></iframe>");
     fetchSpy.mockResolvedValue({
       ok: true,
       status: 200,
@@ -111,9 +98,7 @@ describe("janusClientStream() remote", () => {
       },
     });
 
-    expect(result).toBe(
-      'Strip Me also strip me <a data-keep="true">keep me</a>',
-    );
+    expect(result).toBe('Strip Me also strip me <a data-keep="true">keep me</a>');
   });
 
   it("preserves nested tag when one of its attributes matches client side", async () => {
@@ -146,8 +131,8 @@ describe("janusClientStream() remote", () => {
       status: 404,
     } as Response);
 
-    await expect(
-      janusClientStream({ url: "https://test-example.com" }),
-    ).rejects.toThrow(/Failed downloading stream/);
+    await expect(janusClientStream({ url: "https://test-example.com" })).rejects.toThrow(
+      /Failed downloading stream/,
+    );
   });
 });

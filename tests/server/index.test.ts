@@ -17,11 +17,9 @@ describe("janusServer()", () => {
   });
 
   it("returns text nodes without tags", async () => {
-    expect(
-      await janusServer(
-        "foo bar <p>the price of emissions allowances (EUA)</p>",
-      ),
-    ).toBe("foo bar the price of emissions allowances (EUA)");
+    expect(await janusServer("foo bar <p>the price of emissions allowances (EUA)</p>")).toBe(
+      "foo bar the price of emissions allowances (EUA)",
+    );
 
     expect(
       await janusServer(
@@ -31,9 +29,7 @@ describe("janusServer()", () => {
   });
 
   it("returns text nodes as is.", async () => {
-    expect(await janusServer("This is not a html string.")).toBe(
-      "This is not a html string.",
-    );
+    expect(await janusServer("This is not a html string.")).toBe("This is not a html string.");
   });
 
   it("removes tags and content", async () => {
@@ -72,9 +68,7 @@ describe("janusServer()", () => {
         `<div>The price of emissions <a>vehicle</a> allowances (EUA)</p><a data-foo='hello'> link</a></p></div>`,
         { preserveTagsWithAttrs: ["data-foo='hello'"], tagsToPreserve: ["a"] },
       ),
-    ).toBe(
-      `The price of emissions vehicle allowances (EUA)<a data-foo='hello'> link</a>`,
-    );
+    ).toBe(`The price of emissions vehicle allowances (EUA)<a data-foo='hello'> link</a>`);
   });
 
   it("preserves nested tag when one of its attributes matches", async () => {

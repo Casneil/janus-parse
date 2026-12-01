@@ -34,9 +34,7 @@ try {
     ).trim(),
   );
 
-  console.log(
-    `\nMeasured: ${(bytes / 1024).toFixed(2)} KB (${bytes} bytes) gzipped.\n`,
-  );
+  console.log(`\nMeasured: ${(bytes / 1024).toFixed(2)} KB (${bytes} bytes) gzipped.\n`);
 } catch {
   rl.close();
   console.error(`\nFailed to measure Build size`);

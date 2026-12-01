@@ -1,10 +1,5 @@
 import type { Config } from "../utils/index";
-import {
-  validateText,
-  getTags,
-  normalizeWhitespace,
-  serialize,
-} from "../utils/index.js";
+import { validateText, getTags, normalizeWhitespace, serialize } from "../utils/index.js";
 
 const defaultConfig = {
   tagsToRemove: [],
@@ -12,10 +7,7 @@ const defaultConfig = {
   preserveTagsWithAttrs: [],
 };
 
-export async function janusServer(
-  text: string,
-  config: Config = defaultConfig,
-) {
+export async function janusServer(text: string, config: Config = defaultConfig) {
   validateText(text);
   const { parse } = await import("node-html-parser");
   const root = parse(text);

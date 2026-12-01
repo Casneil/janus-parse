@@ -79,8 +79,7 @@ The `janusClient` function is synchronous. It ignores server node environments a
 ```typescript
 import { janusClient } from "janus-parse/client";
 
-const webMarkup =
-  "<div> Dynamic Web App <style>body { display: none; }</style></div>";
+const webMarkup = "<div> Dynamic Web App <style>body { display: none; }</style></div>";
 
 const textOnly = janusClient(webMarkup); // Output: " Dynamic Web App"
 ```
