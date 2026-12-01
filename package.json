@@ -71,8 +71,8 @@
     "@types/node": "26.6.11",
     "esbuild": "^0.28.2",
     "happy-dom": "21.0.4",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
     "semantic-release": "26.0.1",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
@@ -90,6 +90,5 @@
     ]
   },
   "packageManager": "pnpm@12.25.1",
-  "--Typescript V 7--": "cannot use TS v7 until typescript-eslint adds support",
   "prepack": "pnpm build"
 }
