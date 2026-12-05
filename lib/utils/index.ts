@@ -29,12 +29,15 @@ export function getTags(config: Config) {
   const preservedTags = new Set<string>();
   const preserveTagsWithAttributes = new Set<string>(config.preserveTagsWithAttrs);
   const replaceTagContentsWithAttributes = new Set<string>(config.replaceTagContentsWithAttrs);
-  const tagContentReplacements = new Map(
-    Object.entries(config.replaceTagContents ?? {}).map(([tag, content]) => [
-      tag.toLowerCase(),
-      content,
-    ]),
-  );
+
+	const tagContentReplacements = new Map<string, string>();
+	if (config.replaceTagContents) {
+		const replaceTagContents = config.replaceTagContents;
+		Object.keys(replaceTagContents).map((tag) => {
+			tagContentReplacements.set(tag.toLowerCase(), replaceTagContents[tag]);
+		});
+	}
+
 
   if (config.tagsToRemove) {
     addBlackListTags(removedTags, config.tagsToRemove);
