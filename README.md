@@ -161,7 +161,7 @@ For HTML replacement content, enable `replaceTagContentsAsHtml`:
 const cleanText = await janusServer("<div data-keep='true'>Original <span>content.</span></div>", {
   replaceTagContents: { div: "<strong>Updated</strong>" },
   replaceTagContentsAsHtml: true,
-	 tagsToPreserve: ["strong"],
+  tagsToPreserve: ["strong"],
 });
 // Output: <strong>Updated</strong> content.
 ```

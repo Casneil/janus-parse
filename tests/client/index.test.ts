@@ -38,11 +38,11 @@ describe("janusClient()", () => {
     ).toBe("Replaced content");
 
     expect(
-			janusClient("<div>Original content</div>", {
+      janusClient("<div>Original content</div>", {
         replaceTagContents: { div: "<strong>Text, not markup</strong>" },
         tagsToPreserve: ["div"],
       }),
-    ).toBe('<div>&lt;strong&gt;Text, not markup&lt;/strong&gt;</div>');
+    ).toBe("<div>&lt;strong&gt;Text, not markup&lt;/strong&gt;</div>");
   });
 
   it("only replaces tag contents when the configured attribute matches", () => {
@@ -56,13 +56,16 @@ describe("janusClient()", () => {
 
   it("can replace tag contents with HTML", () => {
     expect(
-      janusClient("<main><div data-replace='true'>Original content.</div><div> More content</div></main>", {
-        replaceTagContents: { div: "<strong>New strong content.</strong>" },
-        replaceTagContentsAsHtml: true,
-        tagsToPreserve: ["strong"],
-				replaceTagContentsWithAttrs: ["data-replace='true'"],
-      }),
-		).toBe('<strong>New strong content.</strong> More content');
+      janusClient(
+        "<main><div data-replace='true'>Original content.</div><div> More content</div></main>",
+        {
+          replaceTagContents: { div: "<strong>New strong content.</strong>" },
+          replaceTagContentsAsHtml: true,
+          tagsToPreserve: ["strong"],
+          replaceTagContentsWithAttrs: ["data-replace='true'"],
+        },
+      ),
+    ).toBe("<strong>New strong content.</strong> More content");
   });
 
   it("removes tags and content", () => {
