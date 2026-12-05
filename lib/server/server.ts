@@ -11,13 +11,23 @@ export async function janusServer(text: string, config: Config = defaultConfig) 
   validateText(text);
   const { parse } = await import("node-html-parser");
   const root = parse(text);
-  const { removedTags, preservedTags, preserveTagsWithAttrs } = getTags(config);
+  const {
+    removedTags,
+    preservedTags,
+    preserveTagsWithAttrs,
+    replaceTagContentsWithAttrs,
+    tagContentReplacements,
+    replaceTagContentsAsHtml,
+  } = getTags(config);
   return normalizeWhitespace(
     serialize({
       node: root,
       removedTags,
       preservedTags,
       preserveTagsWithAttrs,
+      replaceTagContentsWithAttrs,
+      tagContentReplacements,
+      replaceTagContentsAsHtml,
     }),
   );
 }

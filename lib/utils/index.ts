@@ -4,6 +4,9 @@ export type Config = {
   tagsToRemove?: string[];
   tagsToPreserve?: string[];
   preserveTagsWithAttrs?: string[];
+  replaceTagContents?: Record<string, string>;
+  replaceTagContentsWithAttrs?: string[];
+  replaceTagContentsAsHtml?: boolean;
 };
 
 const defaultBlacklistTags = new Set(["script", "style"]);
@@ -25,6 +28,15 @@ export function getTags(config: Config) {
   const removedTags = new Set(defaultBlacklistTags);
   const preservedTags = new Set<string>();
   const preserveTagsWithAttributes = new Set<string>(config.preserveTagsWithAttrs);
+  const replaceTagContentsWithAttributes = new Set<string>(config.replaceTagContentsWithAttrs);
+
+  const tagContentReplacements = new Map<string, string>();
+  if (config.replaceTagContents) {
+    const replaceTagContents = config.replaceTagContents;
+    Object.keys(replaceTagContents).map((tag) => {
+      tagContentReplacements.set(tag.toLowerCase(), replaceTagContents[tag]);
+    });
+  }
 
   if (config.tagsToRemove) {
     addBlackListTags(removedTags, config.tagsToRemove);
@@ -42,6 +54,9 @@ export function getTags(config: Config) {
     removedTags,
     preservedTags,
     preserveTagsWithAttrs: preserveTagsWithAttributes,
+    replaceTagContentsWithAttrs: replaceTagContentsWithAttributes,
+    tagContentReplacements,
+    replaceTagContentsAsHtml: config.replaceTagContentsAsHtml ?? false,
   };
 }
 type SerializableNode = NodeHTMLElement | HTMLElement;
@@ -51,12 +66,18 @@ type SerializeParameters = {
   removedTags: Set<string>;
   preservedTags: Set<string>;
   preserveTagsWithAttrs?: Set<string>;
+  replaceTagContentsWithAttrs?: Set<string>;
+  tagContentReplacements?: Map<string, string>;
+  replaceTagContentsAsHtml?: boolean;
 };
 export function serialize({
   node,
   removedTags,
   preservedTags,
   preserveTagsWithAttrs,
+  replaceTagContentsWithAttrs,
+  tagContentReplacements,
+  replaceTagContentsAsHtml,
 }: SerializeParameters): string {
   if (!node) return "";
 
@@ -74,6 +95,19 @@ export function serialize({
   //  Completely ignore blacklisted tags
   if (removedTags.has(tag)) return "";
 
+  const replacementMatchesAttributes =
+    !replaceTagContentsWithAttrs ||
+    replaceTagContentsWithAttrs.size === 0 ||
+    hasMatchingAttribute(node, replaceTagContentsWithAttrs);
+  const replacement = replacementMatchesAttributes ? tagContentReplacements?.get(tag) : undefined;
+  if (replacement !== undefined) {
+    if (replaceTagContentsAsHtml) {
+      node.innerHTML = replacement;
+    } else {
+      node.textContent = replacement;
+    }
+  }
+
   const children = [...node.childNodes] as NodeHTMLElement[];
   function serializeChildren() {
     return children
@@ -83,6 +117,9 @@ export function serialize({
           removedTags,
           preservedTags,
           preserveTagsWithAttrs,
+          replaceTagContentsWithAttrs,
+          tagContentReplacements: replacement === undefined ? tagContentReplacements : undefined,
+          replaceTagContentsAsHtml,
         }),
       )
       .join("");
@@ -92,7 +129,7 @@ export function serialize({
     if (
       preserveTagsWithAttrs &&
       preserveTagsWithAttrs.size > 0 &&
-      !hasPreservedAttribute(node, preserveTagsWithAttrs)
+      !hasMatchingAttribute(node, preserveTagsWithAttrs)
     ) {
       return serializeChildren();
     }
@@ -108,7 +145,7 @@ function sanitizeAttribute(attribute: string) {
   return attribute.replace(/\s+/g, " ").replace(/'/g, '"').trim();
 }
 
-function hasPreservedAttribute(node: SerializableNode, preserveTagsWithAttributes: Set<string>) {
+function hasMatchingAttribute(node: SerializableNode, attributes: Set<string>) {
   const nodeType = "nodeType" in node ? node.nodeType : undefined;
   const rawAttributes =
     "rawAttrs" in node
@@ -120,7 +157,7 @@ function hasPreservedAttribute(node: SerializableNode, preserveTagsWithAttribute
 
   return (
     rawAttributes &&
-    [...preserveTagsWithAttributes].some(
+    [...attributes].some(
       (attribute) =>
         Boolean(attribute.trim()) && normalizedAttributes.includes(sanitizeAttribute(attribute)),
     )

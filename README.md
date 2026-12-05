@@ -105,6 +105,9 @@ type Config = {
   tagsToRemove?: string[];
   tagsToPreserve?: string[];
   preserveTagsWithAttrs?: string[];
+  replaceTagContents?: Record<string, string>;
+  replaceTagContentsWithAttrs?: string[];
+  replaceTagContentsAsHtml?: boolean;
 };
 
 type JanusClientStreamConfig = {
@@ -125,6 +128,8 @@ type JanusServerStreamConfig = {
 
 When `preserveTagsWithAttrs` is provided, a preserved tag is kept only if its attributes contain one of the specified strings; otherwise, the tag's markup is removed but its contents remain. Attribute matching ignores extra whitespace and treats single and double quotes as equivalent.
 
+Use `replaceTagContents` to replace the contents of matching tag names. By default, every occurrence of those tag names is replaced; set `replaceTagContentsWithAttrs` to restrict replacement to elements whose attributes contain one of the specified strings. Replacement values are treated as plain text by default; set `replaceTagContentsAsHtml` to `true` to parse them as HTML.
+
 All four APIs support these configuration options: `janusServer`, `janusClient`, `janusServerStream`, and `janusClientStream`.
 
 For example, preserve only links with `data-keep="true"`:
@@ -138,6 +143,27 @@ const cleanText = await janusServer(
   },
 );
 // Output: 'About <a data-keep="true">Keep this link</a>'
+```
+
+Replace the contents of `div` tags with `data-keep="true"`, leaving other `div` elements unchanged:
+
+```typescript
+const cleanText = await janusServer("<div data-keep='true'>Original</div> <div>Keep this</div>", {
+  replaceTagContents: { div: "New content." },
+  replaceTagContentsWithAttrs: ["data-keep='true'"],
+});
+// Output: "New content. Keep this"
+```
+
+For HTML replacement content, enable `replaceTagContentsAsHtml`:
+
+```typescript
+const cleanText = await janusServer("<div data-keep='true'>Original <span>content.</span></div>", {
+  replaceTagContents: { div: "<strong>Updated</strong>" },
+  replaceTagContentsAsHtml: true,
+  tagsToPreserve: ["strong"],
+});
+// Output: <strong>Updated</strong> content.
 ```
 
 ---

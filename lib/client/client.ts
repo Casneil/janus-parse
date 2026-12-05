@@ -9,7 +9,14 @@ const defaultConfig = {
 export function janusClient(text: string, config: Config = defaultConfig) {
   validateText(text);
   const parser = new DOMParser();
-  const { removedTags, preservedTags, preserveTagsWithAttrs } = getTags(config);
+  const {
+    removedTags,
+    preservedTags,
+    preserveTagsWithAttrs,
+    replaceTagContentsWithAttrs,
+    tagContentReplacements,
+    replaceTagContentsAsHtml,
+  } = getTags(config);
   const root = parser.parseFromString(text, "text/html").body;
 
   return normalizeWhitespace(
@@ -18,6 +25,9 @@ export function janusClient(text: string, config: Config = defaultConfig) {
       removedTags,
       preservedTags,
       preserveTagsWithAttrs,
+      replaceTagContentsWithAttrs,
+      tagContentReplacements,
+      replaceTagContentsAsHtml,
     }),
   );
 }
