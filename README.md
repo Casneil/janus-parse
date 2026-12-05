@@ -149,10 +149,10 @@ Replace the contents of `div` tags with `data-keep="true"`, leaving other `div` 
 
 ```typescript
 const cleanText = await janusServer("<div data-keep='true'>Original</div> <div>Keep this</div>", {
-  replaceTagContents: { div: "Whatever I like" },
+  replaceTagContents: { div: "New content." },
   replaceTagContentsWithAttrs: ["data-keep='true'"],
 });
-// Output: "Whatever I like Keep this"
+// Output: "New content. Keep this"
 ```
 
 For HTML replacement content, enable `replaceTagContentsAsHtml`:
