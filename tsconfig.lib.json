@@ -2,8 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "rootDir": "./lib",
-    "noEmit": true,
-    "allowImportingTsExtensions": true
+    "noEmit": false,
+    "allowImportingTsExtensions": false
   },
   "include": ["lib/**/*"]
 }
