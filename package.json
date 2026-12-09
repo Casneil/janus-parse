@@ -70,7 +70,7 @@
     "@types/node": "26.6.11",
     "esbuild": "^0.28.2",
     "happy-dom": "21.0.4",
-    "oxfmt": "0.81.0",
+    "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "semantic-release": "26.0.1",
     "typescript": "7.0.2",
