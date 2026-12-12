@@ -60,7 +60,7 @@
     "bundle:size": "node ./scripts/bundle-size.ts"
   },
   "dependencies": {
-    "node-html-parser": "9.0.10"
+    "node-html-parser": "9.0.20"
   },
   "devDependencies": {
     "@semantic-release/commit-analyzer": "13.0.1",
